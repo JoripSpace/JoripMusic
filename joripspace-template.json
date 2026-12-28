@@ -3,7 +3,7 @@
   "template_id": "template_568c13029a82df154d27e108",
   "slug": "jorip-music",
   "name": "음악학원 Jorip",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "피아노와 음악학원을 위한 홈페이지 템플릿입니다. 건반을 누르면 소리가 나고 친 음이 오선에 악보로 그려지며, 동요 한 곡을 따라 친 뒤 과정과 시간표를 보고 체험 수업을 신청합니다.",
   "category": "education",
   "source_root": ".",
