@@ -91,7 +91,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 40px;pa
  .apply{grid-template-columns:minmax(0,1fr)}
  .note{padding:0 6px}.note b{font-size:17px}
 }
-@media(max-height:790px){.hero{--keys:clamp(200px,31svh,240px)}.say{padding-top:0}h1{font-size:clamp(46px,min(7vw,10.4svh),90px)}.say p{margin-top:10px}.row{margin-top:8px}}
+@media(max-height:900px){.hero{--keys:clamp(200px,31svh,240px)}.say{padding-top:0}h1{font-size:clamp(46px,min(7vw,10.4svh),90px)}.say p{margin-top:10px}.row{margin-top:8px}}
 @media(max-width:760px){
  .hero{--keys:clamp(210px,32svh,270px)}nav{display:none}header{justify-content:space-between;padding-block:18px}.logo{font-size:23px}.call{font-size:21px}
  .say p{margin-top:12px;line-height:1.45;min-height:1.45em}.row{margin-top:8px}.songs{gap:0 13px;font-size:17px}.songs button{gap:6px}.go{font-size:21px;padding:17px 26px}
