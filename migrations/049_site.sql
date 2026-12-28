@@ -1,54 +1,189 @@
 CREATE INDEX idx_public_posts_order ON posts(board,display_order,id) WHERE deleted_at IS NULL AND approval_status='approved' AND visibility='public';
-CREATE INDEX idx_public_posts_recent ON posts(board,created_at DESC,id DESC) WHERE deleted_at IS NULL AND approval_status='approved' AND visibility='public';
+CREATE INDEX idx_consultation_recent ON form_submissions(form_id,created_at DESC,id,status);
 UPDATE site_settings SET setting_value='["dashboard","users","posts","media","settings","modules","audit","forms"]' WHERE setting_key='enabled_modules';
-CREATE INDEX idx_rsvp_recent ON form_submissions(form_id,created_at DESC,id,status);
-INSERT INTO boards(slug,name,description,default_sort,categories_enabled,created_at,updated_at) VALUES('wedding','예식 정보','첫 번째 글의 제목·본문(인사말)·대표 이미지와 아래 입력 항목이 청첩장에 표시됩니다.','display_asc',0,unixepoch()*1000,unixepoch()*1000);
-INSERT INTO board_fields(id,board_slug,field_key,field_label,field_type,required,placeholder,sort_order,created_at,updated_at) VALUES
- ('wedding-groom','wedding','groom','신랑 이름','text',1,'김도윤',0,unixepoch()*1000,unixepoch()*1000),
- ('wedding-groom-parents','wedding','groom_parents','신랑 혼주','text',0,'김정훈 · 박미영의 아들',1,unixepoch()*1000,unixepoch()*1000),
- ('wedding-bride','wedding','bride','신부 이름','text',1,'이서아',2,unixepoch()*1000,unixepoch()*1000),
- ('wedding-bride-parents','wedding','bride_parents','신부 혼주','text',0,'이상철 · 최은희의 딸',3,unixepoch()*1000,unixepoch()*1000),
- ('wedding-date','wedding','date','예식 날짜','date',1,'',4,unixepoch()*1000,unixepoch()*1000),
- ('wedding-time','wedding','time','예식 시간','text',1,'오후 2시',5,unixepoch()*1000,unixepoch()*1000),
- ('wedding-venue','wedding','venue','예식장','text',1,'조립컨벤션',6,unixepoch()*1000,unixepoch()*1000),
- ('wedding-hall','wedding','hall','홀','text',0,'3층 가든홀',7,unixepoch()*1000,unixepoch()*1000),
- ('wedding-address','wedding','address','주소','text',1,'',8,unixepoch()*1000,unixepoch()*1000),
- ('wedding-phone','wedding','phone','예식장 전화번호','text',0,'02-000-0000',9,unixepoch()*1000,unixepoch()*1000),
- ('wedding-naver-map','wedding','naver_map','네이버 지도 주소','url',0,'https://map.naver.com/',10,unixepoch()*1000,unixepoch()*1000),
- ('wedding-kakao-map','wedding','kakao_map','카카오맵 주소','url',0,'https://map.kakao.com/',11,unixepoch()*1000,unixepoch()*1000),
- ('wedding-transport','wedding','transport','교통·주차 안내','textarea',0,'',12,unixepoch()*1000,unixepoch()*1000);
-INSERT INTO posts(board,slug,title,excerpt,body,display_order,status,published,created_at,updated_at) VALUES('wedding','invitation','도윤 그리고 서아','2027년 5월 15일 토요일 오후 2시, 조립컨벤션 3층 가든홀','<p>봄의 끝자락에서 저희 두 사람이 한 걸음을 함께 내딛습니다.</p><p>서로의 오늘을 아끼며 살아가겠습니다.<br>귀한 걸음 하시어 축복해 주시면 더없는 기쁨으로 간직하겠습니다.</p>',0,'published',1,unixepoch()*1000,unixepoch()*1000);
-INSERT INTO post_field_values(post_id,field_id,value_text,updated_at) SELECT p.id,f.id,CASE f.field_key
- WHEN 'groom' THEN '김도윤' WHEN 'groom_parents' THEN '김정훈 · 박미영의 아들'
- WHEN 'bride' THEN '이서아' WHEN 'bride_parents' THEN '이상철 · 최은희의 딸'
- WHEN 'date' THEN '2027-05-15' WHEN 'time' THEN '오후 2시' WHEN 'venue' THEN '조립컨벤션' WHEN 'hall' THEN '3층 가든홀'
- WHEN 'address' THEN '서울특별시 성동구 왕십리로 00' WHEN 'phone' THEN '02-000-0000'
- WHEN 'naver_map' THEN 'https://map.naver.com/p/search/%EC%84%B1%EC%88%98%EC%97%AD' WHEN 'kakao_map' THEN 'https://map.kakao.com/?q=%EC%84%B1%EC%88%98%EC%97%AD'
- ELSE '지하철 2호선 성수역 3번 출구에서 걸어서 5분입니다.
-버스는 성수역 정류장에서 내려 주세요.
-건물 지하 주차장을 2시간 무료로 이용할 수 있습니다.' END,unixepoch()*1000
- FROM posts p JOIN board_fields f ON f.board_slug='wedding' WHERE p.board='wedding' AND p.slug='invitation';
-INSERT INTO boards(slug,name,description,default_sort,categories_enabled,created_at,updated_at) VALUES('gallery','갤러리','대표 이미지를 등록한 순서대로 사진 목록에 표시됩니다. 제목은 사진 설명으로 쓰입니다.','display_asc',0,unixepoch()*1000,unixepoch()*1000);
-INSERT INTO posts(board,slug,title,body,display_order,status,published,created_at,updated_at) VALUES
- ('gallery','photo-1','부케를 든 신부','<p>부케를 든 신부</p>',0,'published',1,unixepoch()*1000,unixepoch()*1000),
- ('gallery','photo-2','숲길을 함께 걷는 두 사람','<p>숲길</p>',1,'published',1,unixepoch()*1000,unixepoch()*1000),
- ('gallery','photo-3','결혼반지를 낀 두 손','<p>반지</p>',2,'published',1,unixepoch()*1000,unixepoch()*1000),
- ('gallery','photo-4','창가에서 이마를 맞댄 두 사람','<p>창가</p>',3,'published',1,unixepoch()*1000,unixepoch()*1000),
- ('gallery','photo-5','꽃과 촛불로 꾸민 예식 테이블','<p>테이블</p>',4,'published',1,unixepoch()*1000,unixepoch()*1000),
- ('gallery','photo-6','노을 진 들판의 신부','<p>노을</p>',5,'published',1,unixepoch()*1000,unixepoch()*1000);
-INSERT INTO boards(slug,name,description,default_sort,created_at,updated_at) VALUES('accounts','마음 전하실 곳','분류를 신랑측 또는 신부측으로 정하면 해당 묶음에 표시됩니다. 제목에는 받는 분을 적습니다.','display_asc',unixepoch()*1000,unixepoch()*1000);
-INSERT INTO board_fields(id,board_slug,field_key,field_label,field_type,required,placeholder,sort_order,created_at,updated_at) VALUES
- ('accounts-bank','accounts','bank','은행','text',1,'조립은행',0,unixepoch()*1000,unixepoch()*1000),
- ('accounts-number','accounts','number','계좌번호','text',1,'000-000000-00000',1,unixepoch()*1000,unixepoch()*1000);
-INSERT INTO posts(board,slug,category,title,body,display_order,status,published,created_at,updated_at) VALUES
- ('accounts','groom','신랑측','신랑 김도윤','<p>신랑</p>',0,'published',1,unixepoch()*1000,unixepoch()*1000),
- ('accounts','groom-father','신랑측','아버지 김정훈','<p>신랑 아버지</p>',1,'published',1,unixepoch()*1000,unixepoch()*1000),
- ('accounts','bride','신부측','신부 이서아','<p>신부</p>',2,'published',1,unixepoch()*1000,unixepoch()*1000),
- ('accounts','bride-mother','신부측','어머니 최은희','<p>신부 어머니</p>',3,'published',1,unixepoch()*1000,unixepoch()*1000);
-INSERT INTO post_field_values(post_id,field_id,value_text,updated_at) SELECT p.id,f.id,CASE f.field_key WHEN 'bank' THEN '조립은행' ELSE '000-000000-0000'||p.display_order END,unixepoch()*1000
- FROM posts p JOIN board_fields f ON f.board_slug='accounts' WHERE p.board='accounts';
-INSERT INTO boards(slug,name,description,default_sort,categories_enabled,write_access,approval_policy,captcha_enabled,posts_per_page,created_at,updated_at) VALUES('guestbook','방명록','하객이 이름과 축하 메시지를 남깁니다. 제목은 작성자 이름입니다. 부적절한 글은 이 게시판에서 삭제하세요.','created_desc',0,'public','none',1,10,unixepoch()*1000,unixepoch()*1000);
-INSERT INTO posts(board,slug,title,excerpt,body,display_order,status,published,published_at,guest_name,approval_status,created_at,updated_at) VALUES
- ('guestbook','message-1','지현','두 사람 정말 축하해! 서로 아끼는 모습 오래오래 보여 줘.','<p>두 사람 정말 축하해! 서로 아끼는 모습 오래오래 보여 줘.</p>',0,'published',1,unixepoch()*1000-86400000,'지현','approved',unixepoch()*1000-86400000,unixepoch()*1000-86400000),
- ('guestbook','message-2','민호 선배','도윤아 결혼 축하한다. 행복하게 잘 살아라.','<p>도윤아 결혼 축하한다. 행복하게 잘 살아라.</p>',0,'published',1,unixepoch()*1000,'민호 선배','approved',unixepoch()*1000,unixepoch()*1000);
-INSERT INTO forms(id,slug,title,description,kind,fields_json,consent_text,enabled,created_at,updated_at) VALUES('rsvp','rsvp','참석 여부','식사와 자리를 준비할 수 있도록 참석 여부를 알려 주세요.','event','[{"key":"name","label":"성함","type":"text","required":true},{"key":"side","label":"구분","type":"select","required":true,"options":["신랑측","신부측"]},{"key":"attend","label":"참석 여부","type":"select","required":true,"options":["참석합니다","참석이 어렵습니다"]},{"key":"guests","label":"본인 포함 인원","type":"select","required":true,"options":["1명","2명","3명","4명","5명 이상"]},{"key":"meal","label":"식사","type":"select","required":true,"options":["식사합니다","식사하지 않습니다","미정"]}]','성함과 참석 여부는 신랑·신부가 예식 준비에만 사용하고 예식이 끝나면 삭제합니다. 이에 동의합니다.',1,unixepoch()*1000,unixepoch()*1000);
+INSERT INTO boards(slug,name,description,default_sort,categories_enabled,created_at,updated_at) VALUES('info','기본 정보','첫 번째 글의 제목은 학원 이름이며, 전화번호와 주소, 안내가 홈페이지 전체에 표시됩니다.','display_asc',0,unixepoch()*1000,unixepoch()*1000);
+INSERT INTO board_fields(id,board_slug,field_key,field_label,field_type,required,options_json,description,placeholder,sort_order,created_at,updated_at) VALUES
+ ('info-phone','info','phone','전화번호','text',1,'[]','','02-000-0000',0,unixepoch()*1000,unixepoch()*1000),
+ ('info-address','info','address','주소','text',1,'[]','','',1,unixepoch()*1000,unixepoch()*1000),
+ ('info-hours','info','hours','상담 시간 안내','text',0,'[]','','',2,unixepoch()*1000,unixepoch()*1000),
+ ('info-notice','info','notice','오시는 길 안내','textarea',0,'[]','한 줄에 하나씩 적습니다.','',3,unixepoch()*1000,unixepoch()*1000),
+ ('info-business','info','business','사업자 정보','text',0,'[]','','사업자등록번호 000-00-00000',4,unixepoch()*1000,unixepoch()*1000);
+INSERT INTO posts(board,slug,title,excerpt,body,display_order,status,published,created_at,updated_at) VALUES
+ ('info','info-1','조립음악학원','','<p>조립음악학원</p>',0,'published',1,unixepoch()*1000,unixepoch()*1000);
+WITH v(slug,field_id,value_text) AS (VALUES
+ ('info-1','info-phone','02-000-0000'),
+ ('info-1','info-address','서울특별시 은평구 조립로 27, 2층'),
+ ('info-1','info-hours','평일 오후 1시부터 8시까지, 토요일은 오후 2시까지입니다.'),
+ ('info-1','info-notice','1층 빵집 옆 계단으로 올라오세요
+아이를 데리러 오실 때 건물 앞에 10분까지 차를 세울 수 있습니다'),
+ ('info-1','info-business','사업자등록번호 000-00-00000, 학원 등록 제0000호'))
+INSERT INTO post_field_values(post_id,field_id,value_text,updated_at) SELECT p.id,v.field_id,v.value_text,unixepoch()*1000 FROM v JOIN posts p ON p.board='info' AND p.slug=v.slug;
+INSERT INTO boards(slug,name,description,default_sort,categories_enabled,created_at,updated_at) VALUES('courses','과정','앞의 6개 글이 오선 위의 음표로 표시됩니다. 제목은 악기, 요약은 수업 소개입니다.','display_asc',0,unixepoch()*1000,unixepoch()*1000);
+INSERT INTO board_fields(id,board_slug,field_key,field_label,field_type,required,options_json,description,placeholder,sort_order,created_at,updated_at) VALUES
+ ('courses-age','courses','age','시작하는 나이','text',1,'[]','','6세부터',0,unixepoch()*1000,unixepoch()*1000),
+ ('courses-time','courses','time','수업 시간','text',1,'[]','','주 2회 50분',1,unixepoch()*1000,unixepoch()*1000),
+ ('courses-price','courses','price','한 달 수강료','text',1,'[]','','160,000원',2,unixepoch()*1000,unixepoch()*1000);
+INSERT INTO posts(board,slug,title,excerpt,body,display_order,status,published,created_at,updated_at) VALUES
+ ('courses','courses-1','피아노','손 모양보다 귀로 듣는 법을 먼저 배웁니다. 첫 달에 두 손으로 한 곡을 칩니다.','<p>손 모양보다 귀로 듣는 법을 먼저 배웁니다. 첫 달에 두 손으로 한 곡을 칩니다.</p>',0,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('courses','courses-2','바이올린','키에 맞는 악기를 빌려 드립니다. 활을 바로 쥐는 데 한 달을 씁니다.','<p>키에 맞는 악기를 빌려 드립니다. 활을 바로 쥐는 데 한 달을 씁니다.</p>',1,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('courses','courses-3','첼로','앉아서 켜는 악기라 자세가 편합니다. 낮은 음부터 천천히 시작합니다.','<p>앉아서 켜는 악기라 자세가 편합니다. 낮은 음부터 천천히 시작합니다.</p>',2,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('courses','courses-4','플루트','숨 쉬는 연습부터 합니다. 앞니가 모두 난 뒤에 시작하는 편이 좋습니다.','<p>숨 쉬는 연습부터 합니다. 앞니가 모두 난 뒤에 시작하는 편이 좋습니다.</p>',3,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('courses','courses-5','통기타','코드 네 개로 부를 수 있는 노래를 고릅니다. 어른 수강생이 가장 많습니다.','<p>코드 네 개로 부를 수 있는 노래를 고릅니다. 어른 수강생이 가장 많습니다.</p>',4,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('courses','courses-6','노래','말하듯 부르는 법을 배웁니다. 부르고 싶은 노래를 가져오시면 됩니다.','<p>말하듯 부르는 법을 배웁니다. 부르고 싶은 노래를 가져오시면 됩니다.</p>',5,'published',1,unixepoch()*1000,unixepoch()*1000);
+WITH v(slug,field_id,value_text) AS (VALUES
+ ('courses-1','courses-age','6세부터'),
+ ('courses-1','courses-time','주 2회 50분'),
+ ('courses-1','courses-price','160,000원'),
+ ('courses-2','courses-age','7세부터'),
+ ('courses-2','courses-time','주 1회 50분'),
+ ('courses-2','courses-price','150,000원'),
+ ('courses-3','courses-age','8세부터'),
+ ('courses-3','courses-time','주 1회 50분'),
+ ('courses-3','courses-price','160,000원'),
+ ('courses-4','courses-age','9세부터'),
+ ('courses-4','courses-time','주 1회 50분'),
+ ('courses-4','courses-price','150,000원'),
+ ('courses-5','courses-age','10세부터'),
+ ('courses-5','courses-time','주 1회 60분'),
+ ('courses-5','courses-price','130,000원'),
+ ('courses-6','courses-age','8세부터'),
+ ('courses-6','courses-time','주 1회 50분'),
+ ('courses-6','courses-price','140,000원'))
+INSERT INTO post_field_values(post_id,field_id,value_text,updated_at) SELECT p.id,v.field_id,v.value_text,unixepoch()*1000 FROM v JOIN posts p ON p.board='courses' AND p.slug=v.slug;
+INSERT INTO boards(slug,name,description,default_sort,categories_enabled,created_at,updated_at) VALUES('lessons','시간표','글 하나가 수업 하나입니다. 제목은 과정 이름과 같게 적고 요일과 시작, 끝 시각을 넣습니다.','display_asc',0,unixepoch()*1000,unixepoch()*1000);
+INSERT INTO board_fields(id,board_slug,field_key,field_label,field_type,required,options_json,description,placeholder,sort_order,created_at,updated_at) VALUES
+ ('lessons-day','lessons','day','요일','text',1,'[]','','월',0,unixepoch()*1000,unixepoch()*1000),
+ ('lessons-start','lessons','start','시작','text',1,'[]','','14:00',1,unixepoch()*1000,unixepoch()*1000),
+ ('lessons-end','lessons','end','끝','text',1,'[]','','14:50',2,unixepoch()*1000,unixepoch()*1000),
+ ('lessons-level','lessons','level','대상','text',0,'[]','','초등 저학년',3,unixepoch()*1000,unixepoch()*1000);
+INSERT INTO posts(board,slug,title,excerpt,body,display_order,status,published,created_at,updated_at) VALUES
+ ('lessons','lessons-1','피아노','','<p>피아노</p>',0,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('lessons','lessons-2','피아노','','<p>피아노</p>',1,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('lessons','lessons-3','통기타','','<p>통기타</p>',2,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('lessons','lessons-4','바이올린','','<p>바이올린</p>',3,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('lessons','lessons-5','노래','','<p>노래</p>',4,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('lessons','lessons-6','피아노','','<p>피아노</p>',5,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('lessons','lessons-7','피아노','','<p>피아노</p>',6,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('lessons','lessons-8','피아노','','<p>피아노</p>',7,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('lessons','lessons-9','플루트','','<p>플루트</p>',8,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('lessons','lessons-10','첼로','','<p>첼로</p>',9,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('lessons','lessons-11','바이올린','','<p>바이올린</p>',10,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('lessons','lessons-12','통기타','','<p>통기타</p>',11,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('lessons','lessons-13','피아노','','<p>피아노</p>',12,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('lessons','lessons-14','노래','','<p>노래</p>',13,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('lessons','lessons-15','피아노','','<p>피아노</p>',14,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('lessons','lessons-16','첼로','','<p>첼로</p>',15,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('lessons','lessons-17','플루트','','<p>플루트</p>',16,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('lessons','lessons-18','피아노','','<p>피아노</p>',17,'published',1,unixepoch()*1000,unixepoch()*1000);
+WITH v(slug,field_id,value_text) AS (VALUES
+ ('lessons-1','lessons-day','월'),
+ ('lessons-1','lessons-start','14:00'),
+ ('lessons-1','lessons-end','14:50'),
+ ('lessons-1','lessons-level','유치부'),
+ ('lessons-2','lessons-day','월'),
+ ('lessons-2','lessons-start','16:00'),
+ ('lessons-2','lessons-end','16:50'),
+ ('lessons-2','lessons-level','초등'),
+ ('lessons-3','lessons-day','월'),
+ ('lessons-3','lessons-start','19:00'),
+ ('lessons-3','lessons-end','20:00'),
+ ('lessons-3','lessons-level','어른'),
+ ('lessons-4','lessons-day','화'),
+ ('lessons-4','lessons-start','15:00'),
+ ('lessons-4','lessons-end','15:50'),
+ ('lessons-4','lessons-level','초등'),
+ ('lessons-5','lessons-day','화'),
+ ('lessons-5','lessons-start','17:00'),
+ ('lessons-5','lessons-end','17:50'),
+ ('lessons-5','lessons-level','초등'),
+ ('lessons-6','lessons-day','화'),
+ ('lessons-6','lessons-start','18:30'),
+ ('lessons-6','lessons-end','19:20'),
+ ('lessons-6','lessons-level','어른'),
+ ('lessons-7','lessons-day','수'),
+ ('lessons-7','lessons-start','14:00'),
+ ('lessons-7','lessons-end','14:50'),
+ ('lessons-7','lessons-level','유치부'),
+ ('lessons-8','lessons-day','수'),
+ ('lessons-8','lessons-start','16:00'),
+ ('lessons-8','lessons-end','16:50'),
+ ('lessons-8','lessons-level','초등'),
+ ('lessons-9','lessons-day','수'),
+ ('lessons-9','lessons-start','17:30'),
+ ('lessons-9','lessons-end','18:20'),
+ ('lessons-9','lessons-level','초등'),
+ ('lessons-10','lessons-day','목'),
+ ('lessons-10','lessons-start','15:00'),
+ ('lessons-10','lessons-end','15:50'),
+ ('lessons-10','lessons-level','초등'),
+ ('lessons-11','lessons-day','목'),
+ ('lessons-11','lessons-start','16:30'),
+ ('lessons-11','lessons-end','17:20'),
+ ('lessons-11','lessons-level','중고생'),
+ ('lessons-12','lessons-day','목'),
+ ('lessons-12','lessons-start','19:00'),
+ ('lessons-12','lessons-end','20:00'),
+ ('lessons-12','lessons-level','어른'),
+ ('lessons-13','lessons-day','금'),
+ ('lessons-13','lessons-start','15:00'),
+ ('lessons-13','lessons-end','15:50'),
+ ('lessons-13','lessons-level','중고생'),
+ ('lessons-14','lessons-day','금'),
+ ('lessons-14','lessons-start','16:30'),
+ ('lessons-14','lessons-end','17:20'),
+ ('lessons-14','lessons-level','중고생'),
+ ('lessons-15','lessons-day','금'),
+ ('lessons-15','lessons-start','18:30'),
+ ('lessons-15','lessons-end','19:20'),
+ ('lessons-15','lessons-level','어른'),
+ ('lessons-16','lessons-day','토'),
+ ('lessons-16','lessons-start','10:00'),
+ ('lessons-16','lessons-end','10:50'),
+ ('lessons-16','lessons-level','어른'),
+ ('lessons-17','lessons-day','토'),
+ ('lessons-17','lessons-start','11:00'),
+ ('lessons-17','lessons-end','11:50'),
+ ('lessons-17','lessons-level','초등'),
+ ('lessons-18','lessons-day','토'),
+ ('lessons-18','lessons-start','13:00'),
+ ('lessons-18','lessons-end','13:50'),
+ ('lessons-18','lessons-level','초등'))
+INSERT INTO post_field_values(post_id,field_id,value_text,updated_at) SELECT p.id,v.field_id,v.value_text,unixepoch()*1000 FROM v JOIN posts p ON p.board='lessons' AND p.slug=v.slug;
+INSERT INTO boards(slug,name,description,default_sort,categories_enabled,created_at,updated_at) VALUES('teachers','선생님','제목은 이름, 요약은 소개이며 악기와 전공이 함께 표시됩니다.','display_asc',0,unixepoch()*1000,unixepoch()*1000);
+INSERT INTO board_fields(id,board_slug,field_key,field_label,field_type,required,options_json,description,placeholder,sort_order,created_at,updated_at) VALUES
+ ('teachers-instrument','teachers','instrument','가르치는 악기','text',1,'[]','','피아노',0,unixepoch()*1000,unixepoch()*1000),
+ ('teachers-major','teachers','major','전공과 경력','text',0,'[]','','피아노 전공, 지도 12년',1,unixepoch()*1000,unixepoch()*1000);
+INSERT INTO posts(board,slug,title,excerpt,body,display_order,status,published,created_at,updated_at) VALUES
+ ('teachers','teachers-1','민다온','아이가 틀린 음을 스스로 찾을 때까지 기다립니다.','<p>아이가 틀린 음을 스스로 찾을 때까지 기다립니다.</p>',0,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('teachers','teachers-2','서이현','활 소리가 무섭지 않게, 첫 주는 손가락으로만 뜯습니다.','<p>활 소리가 무섭지 않게, 첫 주는 손가락으로만 뜯습니다.</p>',1,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('teachers','teachers-3','오하람','숨을 길게 쓰는 놀이로 수업을 시작합니다.','<p>숨을 길게 쓰는 놀이로 수업을 시작합니다.</p>',2,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('teachers','teachers-4','강태오','퇴근하고 오신 분께는 숙제를 내지 않습니다.','<p>퇴근하고 오신 분께는 숙제를 내지 않습니다.</p>',3,'published',1,unixepoch()*1000,unixepoch()*1000);
+WITH v(slug,field_id,value_text) AS (VALUES
+ ('teachers-1','teachers-instrument','피아노'),
+ ('teachers-1','teachers-major','피아노 전공, 지도 14년'),
+ ('teachers-2','teachers-instrument','바이올린, 첼로'),
+ ('teachers-2','teachers-major','관현악 전공, 지도 9년'),
+ ('teachers-3','teachers-instrument','플루트, 노래'),
+ ('teachers-3','teachers-major','성악 전공, 지도 8년'),
+ ('teachers-4','teachers-instrument','통기타'),
+ ('teachers-4','teachers-major','실용음악 전공, 지도 11년'))
+INSERT INTO post_field_values(post_id,field_id,value_text,updated_at) SELECT p.id,v.field_id,v.value_text,unixepoch()*1000 FROM v JOIN posts p ON p.board='teachers' AND p.slug=v.slug;
+INSERT INTO boards(slug,name,description,default_sort,categories_enabled,created_at,updated_at) VALUES('weeks','첫 달','앞의 4개 글이 첫째 주부터 넷째 주까지 차례로 표시됩니다.','display_asc',0,unixepoch()*1000,unixepoch()*1000);
+INSERT INTO posts(board,slug,title,excerpt,body,display_order,status,published,created_at,updated_at) VALUES
+ ('weeks','weeks-1','소리를 찾습니다','건반에서 도를 찾고, 아는 노래의 첫 음을 짚어 봅니다.','<p>건반에서 도를 찾고, 아는 노래의 첫 음을 짚어 봅니다.</p>',0,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('weeks','weeks-2','오른손으로 부릅니다','한 손으로 짧은 노래를 끝까지 칩니다.','<p>한 손으로 짧은 노래를 끝까지 칩니다.</p>',1,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('weeks','weeks-3','왼손이 들어옵니다','왼손은 음 하나만 길게 누르며 오른손을 받쳐 줍니다.','<p>왼손은 음 하나만 길게 누르며 오른손을 받쳐 줍니다.</p>',2,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('weeks','weeks-4','두 손으로 한 곡','집에서 들려줄 수 있는 첫 곡을 완성합니다. 연습 영상을 보내 드립니다.','<p>집에서 들려줄 수 있는 첫 곡을 완성합니다. 연습 영상을 보내 드립니다.</p>',3,'published',1,unixepoch()*1000,unixepoch()*1000);
+INSERT INTO boards(slug,name,description,default_sort,categories_enabled,created_at,updated_at) VALUES('concerts','연주회 소식','제목은 소식, 요약은 내용이며 날짜가 함께 표시됩니다.','display_asc',0,unixepoch()*1000,unixepoch()*1000);
+INSERT INTO board_fields(id,board_slug,field_key,field_label,field_type,required,options_json,description,placeholder,sort_order,created_at,updated_at) VALUES
+ ('concerts-date','concerts','date','날짜','text',1,'[]','','2027.02.20',0,unixepoch()*1000,unixepoch()*1000);
+INSERT INTO posts(board,slug,title,excerpt,body,display_order,status,published,created_at,updated_at) VALUES
+ ('concerts','concerts-1','겨울 연주회','한 해 동안 배운 곡을 가족 앞에서 연주합니다. 은평구 작은 공연장에서 오후 3시에 시작합니다.','<p>한 해 동안 배운 곡을 가족 앞에서 연주합니다. 은평구 작은 공연장에서 오후 3시에 시작합니다.</p>',0,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('concerts','concerts-2','어른 반 하우스 콘서트','통기타와 피아노 수강생 열 분이 학원에서 연주합니다. 차와 과자를 준비합니다.','<p>통기타와 피아노 수강생 열 분이 학원에서 연주합니다. 차와 과자를 준비합니다.</p>',1,'published',1,unixepoch()*1000,unixepoch()*1000),
+ ('concerts','concerts-3','악기 체험의 날','여섯 가지 악기를 하나씩 만져 볼 수 있습니다. 누구나 무료로 오실 수 있습니다.','<p>여섯 가지 악기를 하나씩 만져 볼 수 있습니다. 누구나 무료로 오실 수 있습니다.</p>',2,'published',1,unixepoch()*1000,unixepoch()*1000);
+WITH v(slug,field_id,value_text) AS (VALUES
+ ('concerts-1','concerts-date','2027.02.20'),
+ ('concerts-2','concerts-date','2027.01.16'),
+ ('concerts-3','concerts-date','2027.01.09'))
+INSERT INTO post_field_values(post_id,field_id,value_text,updated_at) SELECT p.id,v.field_id,v.value_text,unixepoch()*1000 FROM v JOIN posts p ON p.board='concerts' AND p.slug=v.slug;
+INSERT INTO forms(id,slug,title,description,kind,fields_json,consent_text,enabled,created_at,updated_at) VALUES('consultation','consultation','체험 수업 신청','30분 체험 수업은 무료입니다. 남겨 주시면 하루 안에 전화로 시각을 정합니다.','consultation','[{"key":"who","label":"누가 배우나요","type":"select","required":true,"options":["유치부","초등학생","중고등학생","어른"]},{"key":"course","label":"배우고 싶은 악기","type":"select","required":true,"options":["피아노","바이올린","첼로","플루트","통기타","노래"]},{"key":"level","label":"배운 적이 있나요","type":"select","required":true,"options":["처음이에요","조금 배웠어요","1년 넘게 배웠어요"]},{"key":"day","label":"편한 요일","type":"select","required":true,"options":["월","화","수","목","금","토"]},{"key":"name","label":"이름","type":"text","required":true},{"key":"phone","label":"전화번호","type":"tel","required":true},{"key":"message","label":"미리 알려 주실 내용","type":"textarea","required":false}]','이름과 전화번호, 신청 내용을 체험 수업 안내에 사용하는 데 동의합니다.',1,unixepoch()*1000,unixepoch()*1000);
