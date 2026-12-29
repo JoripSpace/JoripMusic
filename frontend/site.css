@@ -113,3 +113,17 @@ aside a{color:inherit;font-weight:700}
 
 /* 가운데로 모으기 */
 @media(min-width:761px){.courses>h2,.courses>.hint,.weeks>h2,.teachers>h2,.concerts>h2{text-align:center}}
+
+@media(max-width:359px){.courses li{padding-left:148px}.courses li::before{width:152px}.head{width:112px;height:64px}.head span{font-size:19px}.courses dt{width:auto;white-space:nowrap}.courses dl div{gap:10px}}
+
+/* 휴대폰 길이 줄이기 */
+@media(min-width:360px) and (max-width:760px){.courses li{padding-left:146px}.courses li::before{width:150px}.head{width:116px;height:66px}.head span{font-size:20px}}
+@media(max-width:760px){
+ .courses ol{gap:22px;--g:20px}.courses li{min-height:158px}.courses li::before{top:30px}.head{top:calc(74px - var(--n)*8px)}.head::before{height:58px}.courses p{margin:0 0 8px;line-height:1.55}
+ .roll{--y:1.25px}
+ .weeks ol{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 16px}.mini{height:66px;border-width:3px}.mini i{border-right-width:1px}.weeks b{font-size:30px;margin-top:14px}.weeks p{font-size:16px;line-height:1.55;margin-top:4px}
+ .teachers li{padding:14px 0;gap:2px}.teachers h3{font-size:29px}.teachers b{font-size:18px}.teachers p{font-size:18px}
+ .concerts li{min-height:290px;padding:22px}.concerts b{font-size:56px}.concerts h3{padding-top:126px}.concerts .p0 h3{padding-top:96px}
+ .p0::before{width:300px;height:300px;right:-104px;top:20px}.p1::before{top:98px;height:42px}.p2::before{inset:86px 0 auto;height:84px}
+ .apply dl{margin-top:22px;gap:10px}#fields{gap:18px}.agree{margin:20px 0 16px}
+}
